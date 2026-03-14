@@ -293,7 +293,7 @@ PlayerSettings:
   - m_BuildTarget: 
     m_Icons:
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: 83ac82bed1314d341b004c8fb8445188, type: 3}
+      m_Icon: {fileID: 2800000, guid: 579caf800a9ca374b9df3d24f25e6745, type: 3}
       m_Width: 128
       m_Height: 128
       m_Kind: 0
@@ -926,7 +926,7 @@ PlayerSettings:
   hmiLogStartupTiming: 0
   hmiCpuConfiguration: 
   apiCompatibilityLevel: 6
-  activeInputHandler: 1
+  activeInputHandler: 2
   windowsGamepadBackendHint: 0
   cloudProjectId: 41c668b1-acb0-433e-b166-be32c6155c63
   framebufferDepthMemorylessMode: 0

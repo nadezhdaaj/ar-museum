@@ -45,7 +45,7 @@ public class ARPlacementInteraction : MonoBehaviour
         EnhancedTouch.EnhancedTouchSupport.Disable();
     }
 
-    // === Создание объекта ===
+    //  Создание объекта 
     private void FingerDown(EnhancedTouch.Finger finger)
     {
         if (finger.index != 0) return; // только первый палец
@@ -62,7 +62,7 @@ public class ARPlacementInteraction : MonoBehaviour
         }
     }
 
-    // === Перемещение, масштаб, вращение ===
+    //  Перемещение, масштаб, вращение 
     private void FingerMove(EnhancedTouch.Finger finger)
     {
         if (spawnedObject == null) return;
@@ -118,7 +118,7 @@ public class ARPlacementInteraction : MonoBehaviour
         return Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
     }
 
-    // === Метод для кнопки удаления объекта ===
+    //  Метод для кнопки удаления объекта 
     public void DeleteObject()
     {
         if (spawnedObject != null)
@@ -128,7 +128,7 @@ public class ARPlacementInteraction : MonoBehaviour
         }
     }
 
-    // === Получить ссылку на объект (например для UI) ===
+    //  Получить ссылку на объект
     public GameObject GetSpawnedObject()
     {
         return spawnedObject;

@@ -5,11 +5,15 @@ using UnityEngine.XR.ARSubsystems;
 
 public class ARInteractionController : MonoBehaviour
 {
-    private ARRaycastManager raycastManager;
-    private Camera arCamera;
+    [SerializeField] private Camera arCamera;
+    [SerializeField] private LayerMask modelLayer; // слой моделей
+    [SerializeField] private float rotationSpeed = 0.2f;
+    [SerializeField] private float minScale = 0.2f;
+    [SerializeField] private float maxScale = 3f;
 
     private GameObject selectedObject;
     private static List<ARRaycastHit> hits = new List<ARRaycastHit>();
+    private ARRaycastManager raycastManager;
 
     private float initialDistance;
     private Vector3 initialScale;
@@ -17,14 +21,10 @@ public class ARInteractionController : MonoBehaviour
     private float initialAngle;
     private Quaternion initialRotation;
 
-    [SerializeField] private float rotationSpeed = 0.2f;
-    [SerializeField] private float minScale = 0.2f;
-    [SerializeField] private float maxScale = 3f;
-
     void Awake()
     {
         raycastManager = FindObjectOfType<ARRaycastManager>();
-        arCamera = Camera.main;
+        if (arCamera == null) arCamera = Camera.main;
     }
 
     void Update()
@@ -47,20 +47,23 @@ public class ARInteractionController : MonoBehaviour
         if (touch.phase == TouchPhase.Began)
         {
             Ray ray = arCamera.ScreenPointToRay(touch.position);
-            if (Physics.Raycast(ray, out RaycastHit hit))
+            if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, modelLayer))
             {
-                selectedObject = hit.transform.gameObject;
+              
+                if (hit.transform.CompareTag("Placeable"))
+                    selectedObject = hit.transform.gameObject;
             }
         }
         else if (touch.phase == TouchPhase.Moved && selectedObject != null)
         {
+            // перемещаем модель по плоскости
             if (raycastManager.Raycast(touch.position, hits, TrackableType.PlaneWithinPolygon))
             {
                 Pose pose = hits[0].pose;
                 selectedObject.transform.position = pose.position;
             }
         }
-        else if (touch.phase == TouchPhase.Ended)
+        else if (touch.phase == TouchPhase.Ended && Input.touchCount < 2)
         {
             selectedObject = null;
         }
@@ -68,10 +71,9 @@ public class ARInteractionController : MonoBehaviour
 
     void HandleMultiTouch(Touch touch1, Touch touch2)
     {
-        // === SCALE ===
         float currentDistance = Vector2.Distance(touch1.position, touch2.position);
 
-        if (touch2.phase == TouchPhase.Began)
+        if (touch2.phase == TouchPhase.Began || touch1.phase == TouchPhase.Began)
         {
             initialDistance = currentDistance;
             initialScale = selectedObject.transform.localScale;
@@ -81,16 +83,15 @@ public class ARInteractionController : MonoBehaviour
         }
         else
         {
-            // Scaling
+            // масштабирование
             float scaleFactor = currentDistance / initialDistance;
             Vector3 newScale = initialScale * scaleFactor;
             newScale = ClampScale(newScale);
             selectedObject.transform.localScale = newScale;
 
-            // Rotation
+            // поворот
             float currentAngle = GetTouchAngle(touch1.position, touch2.position);
             float angleDifference = currentAngle - initialAngle;
-
             selectedObject.transform.rotation =
                 initialRotation * Quaternion.Euler(0, -angleDifference * rotationSpeed, 0);
         }
